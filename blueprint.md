@@ -35,10 +35,11 @@ Biaya memakai bobot FN=40×FP. Model supervised 8× lebih murah secara operasion
 - `src/serve.py` — FastAPI `POST /score` (probabilitas + keputusan + threshold) dan `GET /health`.
 - `tests/` — pytest: label/rate generator dan anti-leakage fitur.
 
-### Milestone 3 — Streaming & monitoring (berikutnya)
-- Simulasi stream: transaksi masuk satu per satu, fitur dihitung incremental (bukan batch), latensi scoring diukur.
-- Drift detection: PSI per fitur + pemicu retraining; dashboard monitoring (Streamlit) untuk PR-AUC bergerak dan volume alert.
-- Feedback loop: label tertunda (fraud terkonfirmasi beberapa hari kemudian) — latih ulang dengan label matang, ukur degradasi akibat label delay.
+### Milestone 3 — Streaming & monitoring (SELESAI 22 Des 2026)
+- `src/streaming.py` — scoring satu per satu, state incremental per user; fitur streaming terbukti identik batch (selisih maks 1,8e-15 di 134.689 transaksi test), PR-AUC streaming = batch 0,905; latensi p50 0,89 ms, p95 4,7 ms, throughput rata-rata 292 tx/detik (CPU bersama).
+- `src/drift.py` + `src/dashboard.py` — PSI per fitur train-vs-test: hanya `new_beneficiary` bergeser moderat (0,149), 16 fitur lain stabil (<0,05); seri PSI mingguan menunjukkan drift warm-up velocity (`tx_count_24h` s.d. 0,78). Dashboard Streamlit: PR-AUC harian, volume alert (805 alert/15 hari), PSI mingguan + tabel per fitur.
+- `src/delayed_labels.py` — label fraud matang 3–7 hari: retraining naif menurunkan PR-AUC 0,905 → 0,848 (delay 3 hari) dan 0,803 (7 hari); label matang saja memulihkan ke 0,878/0,859; delay 5 hari kedua strategi dalam noise (0,882 vs 0,873). Kebijakan: latih ulang hanya label matang.
+- `src/run_m3.py` menulis `results/m3_metrics.json`, `results/monitoring_daily.csv`, `results/psi_weekly.csv`. Test: 7 lulus (kesetaraan incremental-vs-batch, PSI).
 
 ### Milestone 4 — Produksi & publikasi
 - Docker + GitHub Actions (test, lint, train terjadwal), model registry sederhana (versi + metrik per versi).
@@ -49,7 +50,7 @@ Biaya memakai bobot FN=40×FP. Model supervised 8× lebih murah secara operasion
 
 - M1: "Built a leakage-safe behavioral feature pipeline (velocity, beneficiary novelty, per-user amount baselines) over 538k synthetic Indonesian e-wallet transactions with four labeled fraud patterns."
 - M2: "Trained fraud models under time-based validation: gradient boosting reached PR-AUC 0.905 and 93.9% recall at a cost-optimal threshold (FN=40×FP), 8× lower operational cost than an unsupervised Isolation Forest baseline; served via FastAPI with SHAP explanations."
-- M3: "Implemented streaming scoring with incremental features, PSI drift monitoring, and delayed-label retraining."
+- M3: "Implemented one-by-one streaming scoring with incremental features proven identical to batch (PR-AUC 0.905, p50 latency 0.89 ms), PSI drift monitoring with a Streamlit dashboard, and a delayed-label retraining policy (naive retraining loses up to 0.10 PR-AUC at 7-day label delay; matured-label training recovers most of it)."
 - M4: "Containerized and deployed the scoring service with CI (pytest, scheduled retraining) and a public demo."
 
 ## Jadwal (tidak mengganggu tenggat)

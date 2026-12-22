@@ -29,6 +29,40 @@ and amount vs the user's own median.
 - **Four labeled fraud patterns** in the generator: account takeover bursts,
   velocity attacks, mule fan-out, and amount anomalies.
 
+## Streaming & monitoring (Milestone 3)
+
+Transactions are scored one by one with incremental per-user state
+(sorted amount history for expanding median/p95, a 24h deque for
+velocity windows) instead of batch recomputation. Streaming features
+are **exactly equivalent** to the batch pipeline — max absolute
+difference 1.8e-15 across all 17 features on the 134,689-transaction
+test period, enforced by a unit test — so streaming PR-AUC equals
+batch PR-AUC (**0.905**). Measured per-transaction latency (feature
+computation + inference, single thread): **p50 0.89 ms, p95 4.7 ms**,
+mean throughput 292 tx/s on shared CPU (p99 tail reflects CPU
+contention, not the algorithm).
+
+**Drift monitoring (PSI).** Per-feature Population Stability Index
+between the train (reference) and test (current) periods: only
+`new_beneficiary` shifted moderately (PSI 0.149 — beneficiary novelty
+decays as users accumulate history); the other 16 features stayed
+stable (< 0.05). A weekly PSI series against the first week shows the
+expected warm-up drift in velocity features (`tx_count_24h` PSI up to
+0.78) as per-user history fills in — exactly the false-alarm pattern a
+monitoring baseline must account for. The Streamlit dashboard
+(`src/dashboard.py`) shows daily rolling PR-AUC, alert volume (805
+alerts over the 15-day test period at the cost-optimal threshold),
+weekly PSI, and the per-feature table.
+
+**Delayed-label feedback loop.** Fraud labels mature 3–7 days after
+the transaction. Retraining at the test boundary, naive retraining on
+fresh data (unmatured fraud still labeled legitimate) degrades PR-AUC
+from 0.905 to **0.848 at 3-day delay and 0.803 at 7-day delay**.
+Training only on matured labels recovers most of the loss (**0.878 /
+0.859**) at the cost of a staler training set; at 5-day delay the two
+strategies are within noise (0.882 naive vs 0.873 matured-only).
+Policy: retrain on matured labels only.
+
 ## Run it
 
 ```bash
@@ -36,6 +70,8 @@ python -m venv .venv && .venv/bin/pip install pandas numpy scikit-learn shap fas
 PYTHONPATH=. .venv/bin/python src/generate_data.py   # 538,757 transactions
 PYTHONPATH=src .venv/bin/python src/train.py          # models + metrics
 PYTHONPATH=. .venv/bin/python -m pytest tests/ -q     # leakage + label tests
+PYTHONPATH=src .venv/bin/python src/run_m3.py          # streaming + drift + delayed labels
+PYTHONPATH=src .venv/bin/streamlit run src/dashboard.py  # monitoring dashboard
 PYTHONPATH=src .venv/bin/uvicorn serve:app --port 8791
 curl -X POST localhost:8791/score -H 'Content-Type: application/json' -d '{...}'
 ```
@@ -46,6 +82,6 @@ curl -X POST localhost:8791/score -H 'Content-Type: application/json' -d '{...}'
 - [x] Leakage-safe behavioral features
 - [x] Unsupervised vs supervised models, cost-based threshold, SHAP
 - [x] FastAPI scoring service
-- [ ] Streaming scoring with incremental features + latency budget
-- [ ] Drift monitoring (PSI) and delayed-label retraining
+- [x] Streaming scoring with incremental features + latency budget
+- [x] Drift monitoring (PSI) and delayed-label retraining
 - [ ] Docker + CI + public deployment
