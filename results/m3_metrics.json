@@ -1,0 +1,163 @@
+{
+  "batch_pr_auc": 0.9049949499058926,
+  "streaming_pr_auc": 0.9049949499058926,
+  "streamed_transactions": 134689,
+  "latency_ms": {
+    "mean": 3.4234377196654524,
+    "p50": 0.8937799998420815,
+    "p95": 4.713399799902605,
+    "p99": 67.34638511999037,
+    "max": 279.57332699998005,
+    "throughput_tx_per_s": 292.10404332920734
+  },
+  "feature_equivalence_max_abs_diff": {
+    "amount_idr": 0.0,
+    "log_amount": 0.0,
+    "hour": 0.0,
+    "is_night": 0.0,
+    "account_age_days": 0.0,
+    "amount_vs_user_median": 0.0,
+    "amount_vs_user_p95": 1.7763568394002505e-15,
+    "tx_count_1h": 0.0,
+    "tx_count_24h": 0.0,
+    "amount_sum_24h": 0.0,
+    "minutes_since_prev_tx": 0.0,
+    "new_device": 0.0,
+    "new_city": 0.0,
+    "new_beneficiary": 0.0,
+    "beneficiaries_24h": 0.0,
+    "channel_qris": 0.0,
+    "channel_transfer_bank": 0.0
+  },
+  "psi_train_vs_test": [
+    {
+      "feature": "new_beneficiary",
+      "psi": 0.1488,
+      "level": "moderate"
+    },
+    {
+      "feature": "tx_count_24h",
+      "psi": 0.0459,
+      "level": "stable"
+    },
+    {
+      "feature": "beneficiaries_24h",
+      "psi": 0.0459,
+      "level": "stable"
+    },
+    {
+      "feature": "tx_count_1h",
+      "psi": 0.0451,
+      "level": "stable"
+    },
+    {
+      "feature": "amount_vs_user_p95",
+      "psi": 0.0208,
+      "level": "stable"
+    },
+    {
+      "feature": "amount_sum_24h",
+      "psi": 0.0018,
+      "level": "stable"
+    },
+    {
+      "feature": "amount_vs_user_median",
+      "psi": 0.0012,
+      "level": "stable"
+    },
+    {
+      "feature": "minutes_since_prev_tx",
+      "psi": 0.0005,
+      "level": "stable"
+    },
+    {
+      "feature": "hour",
+      "psi": 0.0002,
+      "level": "stable"
+    },
+    {
+      "feature": "account_age_days",
+      "psi": 0.0002,
+      "level": "stable"
+    },
+    {
+      "feature": "amount_idr",
+      "psi": 0.0001,
+      "level": "stable"
+    },
+    {
+      "feature": "log_amount",
+      "psi": 0.0001,
+      "level": "stable"
+    },
+    {
+      "feature": "is_night",
+      "psi": 0.0,
+      "level": "stable"
+    },
+    {
+      "feature": "channel_qris",
+      "psi": 0.0,
+      "level": "stable"
+    },
+    {
+      "feature": "new_device",
+      "psi": 0.0,
+      "level": "stable"
+    },
+    {
+      "feature": "channel_transfer_bank",
+      "psi": 0.0,
+      "level": "stable"
+    },
+    {
+      "feature": "new_city",
+      "psi": 0.0,
+      "level": "stable"
+    }
+  ],
+  "alert_threshold": 0.15188556889067245,
+  "total_alerts_test_period": 805,
+  "delayed_labels": [
+    {
+      "delay_days": 0,
+      "oracle_pr_auc": 0.905,
+      "naive_pr_auc": 0.905,
+      "matured_only_pr_auc": 0.905,
+      "naive_degradation": 0.0,
+      "matured_only_degradation": 0.0,
+      "fraud_labels_hidden": 0,
+      "matured_train_rows": 404068
+    },
+    {
+      "delay_days": 3,
+      "oracle_pr_auc": 0.905,
+      "naive_pr_auc": 0.8479,
+      "matured_only_pr_auc": 0.8776,
+      "naive_degradation": 0.0571,
+      "matured_only_degradation": 0.0274,
+      "fraud_labels_hidden": 85,
+      "matured_train_rows": 377352
+    },
+    {
+      "delay_days": 5,
+      "oracle_pr_auc": 0.905,
+      "naive_pr_auc": 0.8823,
+      "matured_only_pr_auc": 0.873,
+      "naive_degradation": 0.0227,
+      "matured_only_degradation": 0.032,
+      "fraud_labels_hidden": 243,
+      "matured_train_rows": 359533
+    },
+    {
+      "delay_days": 7,
+      "oracle_pr_auc": 0.905,
+      "naive_pr_auc": 0.8034,
+      "matured_only_pr_auc": 0.8594,
+      "naive_degradation": 0.1015,
+      "matured_only_degradation": 0.0456,
+      "fraud_labels_hidden": 361,
+      "matured_train_rows": 341585
+    }
+  ]
+}
