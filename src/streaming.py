@@ -20,18 +20,15 @@ from __future__ import annotations
 import bisect
 import math
 import time
+import warnings
 from collections import deque
 from dataclasses import dataclass, field
-
-import warnings
 
 import numpy as np
 import pandas as pd
 
 try:
     from features import FEATURE_COLUMNS
-except ImportError:  # package import (tests)
-    from src.features import FEATURE_COLUMNS
 except ImportError:  # package import (tests)
     from src.features import FEATURE_COLUMNS
 

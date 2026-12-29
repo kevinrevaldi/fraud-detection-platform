@@ -93,7 +93,7 @@ def main() -> None:
     metrics = {
         "batch_pr_auc": batch_pr_auc,
         "streaming_pr_auc": stream_pr_auc,
-        "streamed_transactions": int(len(out["scores"])),
+        "streamed_transactions": len(out["scores"]),
         "latency_ms": {
             "mean": float(lat_ms.mean()), "p50": float(np.percentile(lat_ms, 50)),
             "p95": float(np.percentile(lat_ms, 95)), "p99": float(np.percentile(lat_ms, 99)),

@@ -28,8 +28,8 @@ try:
 except ImportError:  # package import (tests)
     from src.features import FEATURE_COLUMNS
 
-MODEL_PARAMS = dict(max_iter=400, learning_rate=0.06, max_leaf_nodes=63,
-                    class_weight="balanced", random_state=42)
+MODEL_PARAMS = {"max_iter": 400, "learning_rate": 0.06, "max_leaf_nodes": 63,
+                "class_weight": "balanced", "random_state": 42}
 
 
 def _fit_score(train: pd.DataFrame, y: np.ndarray, test: pd.DataFrame) -> float:
