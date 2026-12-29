@@ -84,4 +84,34 @@ curl -X POST localhost:8791/score -H 'Content-Type: application/json' -d '{...}'
 - [x] FastAPI scoring service
 - [x] Streaming scoring with incremental features + latency budget
 - [x] Drift monitoring (PSI) and delayed-label retraining
-- [ ] Docker + CI + public deployment
+- [x] Docker + CI (GitHub Actions: ruff + pytest) + Render blueprint (`render.yaml`)
+
+## Architecture & deployment (Milestone 4)
+
+```mermaid
+flowchart LR
+  A[Synthetic e-wallet stream] --> B[Leakage-safe features]
+  B --> C[HistGradientBoosting PR-AUC 0.905]
+  C --> D[FastAPI /score threshold 0.1519]
+  D --> E{block / allow}
+  B --> F[Streaming store p50 0.89 ms]
+  F --> G[PSI drift + delayed-label policy]
+```
+
+| Milestone | Verified result |
+|---|---|
+| M1–M2 | 538,757 tx, PR-AUC 0.905, ROC-AUC 0.968, P@500 0.950, recall 93.9% |
+| M3 | Streaming = batch PR-AUC 0.905, max feature diff 1.8e-15, p50 0.89 ms |
+| M4 | Dockerfile + Render blueprint, GitHub Actions CI (ruff + pytest), API tests: takeover pattern proba 0.9864 -> block, normal 0.0136 -> allow |
+
+Run with Docker:
+
+```bash
+docker build -t fraud-detection-platform .
+docker run -p 8000:8000 fraud-detection-platform
+curl localhost:8000/health
+```
+
+Public demo: `render.yaml` is a free-tier Render blueprint (Docker runtime,
+health check `/health`). Deploying it needs the repo owner's Render account
+connection — no demo URL is claimed until that deploy is verified live.
