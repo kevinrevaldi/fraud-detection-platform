@@ -1,4 +1,3 @@
-import pandas as pd
 
 from src.features import FEATURE_COLUMNS, build_features
 from src.generate_data import generate
