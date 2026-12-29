@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: fraud-detection-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
