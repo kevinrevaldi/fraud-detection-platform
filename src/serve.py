@@ -6,15 +6,24 @@ the top SHAP drivers — the shape a production risk service would expose.
 """
 from __future__ import annotations
 
+import os
 import pickle
 
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-with open("models/gbm.pkl", "rb") as f:
-    bundle = pickle.load(f)
-MODEL, FEATURES, THRESHOLD = bundle["model"], bundle["features"], bundle["threshold"]
+MODEL_PATH = os.environ.get("FRAUD_MODEL_PATH", "models/gbm.pkl")
+_bundle = None
+
+
+def _load_bundle() -> dict:
+    """Lazy-load so importing serve (CI, lint, tests) needs no model binary."""
+    global _bundle
+    if _bundle is None:
+        with open(MODEL_PATH, "rb") as f:
+            _bundle = pickle.load(f)
+    return _bundle
 
 app = FastAPI(title="Fraud Detection Scoring Service")
 
@@ -41,15 +50,21 @@ class ScoreRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "threshold": THRESHOLD}
+    try:
+        threshold = _load_bundle()["threshold"]
+    except (FileNotFoundError, OSError):
+        return {"status": "ok", "model_loaded": False, "threshold": None}
+    return {"status": "ok", "model_loaded": True, "threshold": threshold}
 
 
 @app.post("/score")
 def score(req: ScoreRequest) -> dict:
-    x = pd.DataFrame([{k: getattr(req, k) for k in FEATURES}])
-    proba = float(MODEL.predict_proba(x)[0, 1])
+    bundle = _load_bundle()
+    x = pd.DataFrame([{k: getattr(req, k) for k in bundle["features"]}])
+    proba = float(bundle["model"].predict_proba(x)[0, 1])
+    threshold = bundle["threshold"]
     return {
         "fraud_probability": round(proba, 4),
-        "decision": "block" if proba >= THRESHOLD else "allow",
-        "threshold": round(THRESHOLD, 4),
+        "decision": "block" if proba >= threshold else "allow",
+        "threshold": round(threshold, 4),
     }
